@@ -13,7 +13,7 @@ if ($metodo === 'GET') {
 }
 
 if ($metodo === 'POST') {
-    $datos = leerDatosEntrada();
+    $datos  = leerDatosEntrada();
     $accion = $datos['accion'] ?? $accion;
 
     if ($accion === 'cerrar') {
@@ -21,46 +21,42 @@ if ($metodo === 'POST') {
         responderJson(['ok' => true, 'sesion' => null]);
     }
 
-    $correo = trim((string)($datos['correo'] ?? ''));
+    $correo     = trim((string)($datos['correo'] ?? ''));
     $contrasena = (string)($datos['contrasena'] ?? '');
 
-    if ($correo === '') {
-        responderJson(['ok' => false, 'error' => 'Escribe el correo electrónico.'], 400);
+    if ($correo === '' || $contrasena === '') {
+        responderJson(['ok' => false, 'error' => 'Escribe tu correo electrónico y contraseña.'], 400);
     }
 
     $pdo = obtenerConexion();
-    $usuarioEncontrado = null;
+    $filaUsuario = null;
 
     if ($pdo) {
-        $stmt = $pdo->prepare('SELECT id, nombre, correo, contrasena, rol FROM usuarios WHERE LOWER(correo) = LOWER(:correo) LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, nombre, correo, contrasena, rol, activo FROM usuarios WHERE LOWER(correo) = LOWER(:correo) LIMIT 1');
         $stmt->execute([':correo' => $correo]);
-        $fila = $stmt->fetch();
-        if ($fila) {
-            $usuarioEncontrado = [
-                'id'     => (int)$fila['id'],
-                'nombre' => $fila['nombre'],
-                'correo' => $fila['correo'],
-                'rol'    => $fila['rol'],
-            ];
-        }
+        $filaUsuario = $stmt->fetch() ?: null;
     } else {
         foreach ($_SESSION['usuarios_respaldo'] as $u) {
             if (strtolower($u['correo']) === strtolower($correo)) {
-                $usuarioEncontrado = $u;
+                $filaUsuario = $u;
                 break;
             }
         }
     }
 
-    // Si el correo no está en la tabla de ejemplo, extrae un nombre legible del correo
-    $nombreDefault = ucfirst( explode('@', $correo)[0] ?: $correo );
-    $sesion = $usuarioEncontrado ?: [
-        'id'     => null,
-        'nombre' => $nombreDefault,
-        'correo' => $correo,
-        'rol'    => 'Cajero',
-    ];
+    if (!$filaUsuario || !password_verify($contrasena, (string)($filaUsuario['contrasena'] ?? ''))) {
+        responderJson(['ok' => false, 'error' => 'Correo o contraseña incorrectos.'], 401);
+    }
 
+    if (isset($filaUsuario['activo']) && !(bool)$filaUsuario['activo']) {
+        responderJson(['ok' => false, 'error' => 'Tu cuenta está desactivada. Contacta al Administrador.'], 403);
+    }
+
+    if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+        @session_regenerate_id(true);
+    }
+
+    $sesion = usuarioPublico($filaUsuario);
     $_SESSION['usuario'] = $sesion;
 
     responderJson([

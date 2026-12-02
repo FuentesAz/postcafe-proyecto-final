@@ -1,14 +1,4 @@
 <?php
-/* ==========================================================
-   php/carrito.php - Carrito de compras en sesión ($_SESSION['carrito']).
-   Cumple con el Paso 1 (Imagen 1):
-   1. Añadir productos al carrito
-   2. Modificar productos (cantidad, nombre, precio unitario o nota)
-   3. Eliminar productos del carrito (individual o vaciar)
-   4. Listar productos almacenados en el carrito durante la navegación
-   5. Mostrar al usuario activo desde $_SESSION['usuario']
-   ========================================================== */
-
 require_once __DIR__ . '/conexion.php';
 
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -34,12 +24,10 @@ function resumenCarritoActual(): array {
     ];
 }
 
-// 1. LISTAR PRODUCTOS DEL CARRITO
 if ($metodo === 'GET' || $accion === 'listar') {
     responderJson(resumenCarritoActual());
 }
 
-// 2. AÑADIR PRODUCTOS AL CARRITO
 if ($accion === 'agregar') {
     $productoId     = (int)($datos['productoId'] ?? 0);
     $nombre         = trim((string)($datos['nombre'] ?? ''));
@@ -77,7 +65,6 @@ if ($accion === 'agregar') {
     responderJson(resumenCarritoActual());
 }
 
-// 3. MODIFICAR PRODUCTOS EN EL CARRITO (cantidad e información)
 if ($accion === 'modificar' || $metodo === 'PUT') {
     $productoId = (int)($datos['productoId'] ?? 0);
     if ($productoId <= 0) {
@@ -112,7 +99,6 @@ if ($accion === 'modificar' || $metodo === 'PUT') {
     responderJson(resumenCarritoActual());
 }
 
-// 4. ELIMINAR UN PRODUCTO O VACIAR EL CARRITO
 if ($accion === 'eliminar' || $accion === 'vaciar' || $metodo === 'DELETE') {
     if ($accion === 'vaciar') {
         $_SESSION['carrito'] = [];
@@ -122,13 +108,14 @@ if ($accion === 'eliminar' || $accion === 'vaciar' || $metodo === 'DELETE') {
     $productoId = (int)($datos['productoId'] ?? ($_GET['productoId'] ?? 0));
     $_SESSION['carrito'] = array_values(array_filter(
         $_SESSION['carrito'],
-        fn($item) => (int)$item['productoId'] !== $productoId
+        function ($item) use ($productoId) {
+            return (int)$item['productoId'] !== $productoId;
+        }
     ));
 
     responderJson(resumenCarritoActual());
 }
 
-// 5. SINCRONIZAR CARRITO COMPLETO
 if ($accion === 'sincronizar' && isset($datos['carrito']) && is_array($datos['carrito'])) {
     $limpio = [];
     foreach ($datos['carrito'] as $i) {

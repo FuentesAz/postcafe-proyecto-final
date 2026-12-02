@@ -47,12 +47,23 @@ function mostrarErrores(form, errores) {
 function avisar(mensaje, tipo) {
   const zona = document.getElementById("avisos");
   if (!zona) return;
+  const claseTipo = tipo || "success";
+  const iconos = {
+    success: "bi-check-circle-fill",
+    danger: "bi-exclamation-octagon-fill",
+    warning: "bi-exclamation-triangle-fill",
+    info: "bi-info-circle-fill",
+  };
+  const icono = iconos[claseTipo] || iconos.info;
   const caja = document.createElement("div");
-  caja.className = "alert alert-" + (tipo || "success") + " shadow-sm";
-  caja.setAttribute("role", tipo === "danger" ? "alert" : "status");
-  caja.textContent = mensaje;
+  caja.className = "alert alert-" + claseTipo + " alert-dismissible fade show shadow-sm d-flex align-items-center gap-2 aviso-item";
+  caja.setAttribute("role", claseTipo === "danger" ? "alert" : "status");
+  caja.innerHTML =
+    '<i class="bi ' + icono + ' flex-shrink-0" aria-hidden="true"></i>' +
+    '<div class="flex-grow-1">' + escaparHtml(mensaje) + "</div>" +
+    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>';
   zona.appendChild(caja);
-  setTimeout(() => caja.remove(), 6000);
+  setTimeout(() => caja.remove(), 5500);
 }
 
 /* Conecta un formulario con su validación.

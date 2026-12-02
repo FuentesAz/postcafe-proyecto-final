@@ -85,13 +85,16 @@ function validarUsuario(d) {
   if (!errores.correo && (d.correosExistentes || []).indexOf(String(d.correo).trim().toLowerCase()) >= 0) {
     errores.correo = "Ya existe un usuario con ese correo.";
   }
-  if (esVacio(d.contrasena)) errores.contrasena = "Crea una contraseña.";
-  else if (String(d.contrasena).length < 8) errores.contrasena = "La contraseña debe tener al menos 8 caracteres.";
-  else if (!/[A-Za-z]/.test(d.contrasena) || !/\d/.test(d.contrasena)) {
-    errores.contrasena = "Incluye al menos una letra y un número.";
+  const requiereClave = !d.esEdicion || !esVacio(d.contrasena) || !esVacio(d.confirmacion);
+  if (requiereClave) {
+    if (esVacio(d.contrasena)) errores.contrasena = "Crea una contraseña.";
+    else if (String(d.contrasena).length < 8) errores.contrasena = "La contraseña debe tener al menos 8 caracteres.";
+    else if (!/[A-Za-z]/.test(d.contrasena) || !/\d/.test(d.contrasena)) {
+      errores.contrasena = "Incluye al menos una letra y un número.";
+    }
+    if (esVacio(d.confirmacion)) errores.confirmacion = "Repite la contraseña.";
+    else if (d.confirmacion !== d.contrasena) errores.confirmacion = "Las contraseñas no coinciden.";
   }
-  if (esVacio(d.confirmacion)) errores.confirmacion = "Repite la contraseña.";
-  else if (d.confirmacion !== d.contrasena) errores.confirmacion = "Las contraseñas no coinciden.";
   if (esVacio(d.rol)) errores.rol = "Selecciona un rol.";
   if (!d.confirmo) errores.confirmo = "Confirma que los datos son correctos para continuar.";
   return armarResultado(errores);

@@ -80,6 +80,8 @@ test("validarProducto", () => {
 test("validarUsuario", () => {
   const bueno = { nombre: "Luis Pérez", correo: "luis@cafe.com", contrasena: "clave1234", confirmacion: "clave1234", rol: "Cajero", confirmo: true, correosExistentes: [] };
   assert.equal(V.validarUsuario(bueno).valido, true);
+  assert.equal(V.validarUsuario({ ...bueno, contrasena: "", confirmacion: "", esEdicion: true }).valido, true);
+  assert.ok(V.validarUsuario({ ...bueno, contrasena: "abc", confirmacion: "abc", esEdicion: true }).errores.contrasena);
   assert.ok(V.validarUsuario({ ...bueno, nombre: "Luis123" }).errores.nombre);
   assert.ok(V.validarUsuario({ ...bueno, contrasena: "sololetras", confirmacion: "sololetras" }).errores.contrasena);
   assert.ok(V.validarUsuario({ ...bueno, confirmacion: "otra1234" }).errores.confirmacion);
@@ -244,8 +246,13 @@ test("servidor local y endpoints de sesión y carrito (/php/sesion.php y /php/ca
     return { codigo, cabeceras, datos: JSON.parse(salida) };
   }
 
-  // 1. Iniciar sesión en el servidor
-  const rSesion = await invocarEndpoint("/php/sesion.php", "POST", { accion: "iniciar", correo: "cajero@poscafe.mx" }, "");
+  // 0. Rechazar credenciales inválidas
+  const rInvalido = await invocarEndpoint("/php/sesion.php", "POST", { accion: "iniciar", correo: "cajero@poscafe.mx", contrasena: "incorrecta" }, "");
+  assert.equal(rInvalido.codigo, 401);
+  assert.equal(rInvalido.datos.ok, false);
+
+  // 1. Iniciar sesión en el servidor con credenciales válidas
+  const rSesion = await invocarEndpoint("/php/sesion.php", "POST", { accion: "iniciar", correo: "cajero@poscafe.mx", contrasena: "cafe1234" }, "");
   const cookie = (rSesion.cabeceras["set-cookie"] || "").split(";")[0];
   assert.equal(rSesion.datos.ok, true);
   assert.equal(rSesion.datos.sesion.nombre, "Cajero de ejemplo");
@@ -272,4 +279,53 @@ test("servidor local y endpoints de sesión y carrito (/php/sesion.php y /php/ca
     accion: "eliminar", productoId: 3,
   }, cookie);
   assert.equal(rDel.datos.carrito.length, 0);
+
+  // 5. Control de permisos por rol (Cajero no puede crear usuarios)
+  const rForbidden = await invocarEndpoint("/php/usuarios.php", "POST", {
+    accion: "guardar", nombre: "Nuevo", correo: "nuevo@poscafe.mx", contrasena: "clave1234", rol: "Cajero",
+  }, cookie);
+  assert.equal(rForbidden.codigo, 403);
+
+  // 6. Administrador inicia sesión y ejecuta CRUD de usuarios y productos + ventas
+  const rAdmin = await invocarEndpoint("/php/sesion.php", "POST", { accion: "iniciar", correo: "admin@poscafe.mx", contrasena: "cafe1234" }, "");
+  const cookieAdmin = (rAdmin.cabeceras["set-cookie"] || "").split(";")[0];
+  assert.equal(rAdmin.datos.ok, true);
+  assert.equal(rAdmin.datos.sesion.rol, "Administrador");
+
+  const rCrearUsr = await invocarEndpoint("/php/usuarios.php", "POST", {
+    accion: "guardar", nombre: "Ana Barista", correo: "ana@poscafe.mx", contrasena: "clave1234", rol: "Cajero",
+  }, cookieAdmin);
+  assert.equal(rCrearUsr.datos.ok, true);
+  const idAna = rCrearUsr.datos.usuario.id;
+
+  const rDesactivarAna = await invocarEndpoint("/php/usuarios.php", "POST", {
+    accion: "estado", id: idAna, activo: false,
+  }, cookieAdmin);
+  assert.equal(rDesactivarAna.datos.activo, false);
+
+  const rLoginAnaInactiva = await invocarEndpoint("/php/sesion.php", "POST", {
+    accion: "iniciar", correo: "ana@poscafe.mx", contrasena: "clave1234",
+  }, "");
+  assert.equal(rLoginAnaInactiva.codigo, 403);
+
+  const rCrearProd = await invocarEndpoint("/php/productos.php", "POST", {
+    accion: "guardar", nombre: "Matcha Latte", descripcion: "Té verde con leche", precio: 65, existencias: 15, categoriaId: 1,
+  }, cookieAdmin);
+  assert.equal(rCrearProd.datos.ok, true);
+  const idProd = rCrearProd.datos.producto.id;
+
+  const rVenta = await invocarEndpoint("/php/ventas.php", "POST", {
+    metodoPago: "Efectivo", subtotal: 130, descuento: 0, total: 130,
+    detalle: [{ productoId: idProd, nombre: "Matcha Latte", nota: "", cantidad: 2, precioUnitario: 65 }],
+  }, cookieAdmin);
+  assert.equal(rVenta.datos.ok, true);
+
+  // Producto con ventas asociadas se desactiva al intentar eliminarlo
+  const rDelProd = await invocarEndpoint("/php/productos.php", "POST", { accion: "eliminar", id: idProd }, cookieAdmin);
+  assert.equal(rDelProd.datos.ok, true);
+  assert.equal(rDelProd.datos.desactivado, true);
+
+  // Cancelar venta restaura existencias
+  const rCancelVenta = await invocarEndpoint("/php/ventas.php", "POST", { accion: "cancelar", id: rVenta.datos.venta.id }, cookieAdmin);
+  assert.equal(rCancelVenta.datos.estado, "Cancelada");
 });

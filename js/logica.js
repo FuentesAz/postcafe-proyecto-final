@@ -114,11 +114,12 @@ function filtrarVentasPorFecha(ventas, desde, hasta) {
 }
 
 function resumenVentas(ventas) {
-  const cantidad = ventas.length;
-  const total = redondear(ventas.reduce((s, v) => s + v.total, 0));
+  const activas = (ventas || []).filter((v) => v.estado !== "Cancelada");
+  const cantidad = activas.length;
+  const total = redondear(activas.reduce((s, v) => s + v.total, 0));
   const conteo = {};
-  ventas.forEach((v) =>
-    v.detalle.forEach((d) => {
+  activas.forEach((v) =>
+    (v.detalle || []).forEach((d) => {
       conteo[d.nombre] = (conteo[d.nombre] || 0) + d.cantidad;
     })
   );

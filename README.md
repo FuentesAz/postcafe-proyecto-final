@@ -1,49 +1,75 @@
-# POSCafé - Carrito de Compras, Sesiones y Base de Datos
+# POSCafé — Sistema de Punto de Venta para Cafeterías
 
-Sistema de punto de venta para cafeterías desarrollado para *Desarrollo de Aplicaciones Web*.
+Sistema web para cafeterías desarrollado para *Desarrollo de Aplicaciones Web*.
 
 **Equipo:** Angel Zared Fuentes Lopez, Diego Isaiah Lizarraga Ramírez y Diego Eduardo Sanchez Vazquez.
 
-## Cumplimiento de los requerimientos
+## Cobertura de requerimientos del proyecto
 
-### 1. Carrito de compras y sesiones (Imagen 1 - Paso 1)
-- **Añadir productos**: En `pos.html` (`js/pos.js` y `php/carrito.php?accion=agregar`) se agregan productos al carrito verificando las existencias disponibles.
-- **Modificar productos**: Permite cambiar la cantidad rápidamente (`+` / `−`) o abrir el botón **Editar** de cada línea del carrito para modificar su **nombre/variante**, **cantidad**, **precio unitario** y **nota/indicación** (`js/pos.js` y `php/carrito.php?accion=modificar`).
-- **Eliminar productos**: Permite retirar cualquier producto individualmente (`×`) o vaciar todo el carrito con el botón **Vaciar carrito** (`php/carrito.php?accion=eliminar` y `accion=vaciar`).
-- **Listar productos**: Muestra los productos almacenados en el carrito en `pos.html` (con precios unitarios, notas, subtotales, descuento y total) y conserva el carrito en la sesión durante la navegación entre todas las páginas (mostrando también el contador de unidades en la barra de navegación superior).
-- **Mostrar al usuario con manejo de sesiones**: Muestra el nombre y rol del usuario activo tanto en el menú superior de todas las páginas (`js/app.js`) como en el encabezado del carrito (`Atendido por (sesión)` en `pos.html`), respaldado en `$_SESSION['usuario']` (`php/sesion.php`).
+### 1. Operaciones CRUD completas (Create, Read, Update, Delete)
+- **Productos (`productos.html`, `php/productos.php`)**:
+  - **Create**: Registro de nuevos productos con validación de nombre único, precio, categoría y existencias.
+  - **Read**: Consulta en tabla con búsqueda, filtro por categoría y estado (`Activo` / `Inactivo`).
+  - **Update**: Edición completa de datos del producto y actualización rápida de existencias en `inventario.html`.
+  - **Delete / Desactivar**: Eliminación directa si no tiene ventas asociadas, o desactivación segura (`activo = 0`) para preservar la integridad referencial del historial de ventas; incluye botón para desactivar/reactivar.
+- **Usuarios (`usuarios.html`, `php/usuarios.php`)**:
+  - **Create**: Alta de usuarios con contraseña cifrada (`password_hash` en PHP / `scrypt` en Node.js).
+  - **Read**: Listado de cuentas con rol y estado.
+  - **Update**: Edición de nombre, correo, rol y cambio opcional de contraseña.
+  - **Delete / Desactivar**: Activación/desactivación y eliminación de cuentas (protegiendo la cuenta en sesión).
+- **Carrito y Ventas (`pos.html`, `ventas.html`, `php/carrito.php`, `php/ventas.php`)**:
+  - Alta, consulta, edición de línea (cantidad, variante, precio, nota) y eliminación en el carrito.
+  - Registro de ventas en transacción SQL con descuento automático de existencias, comprobante imprimible y anulación de ventas (restaurando existencias).
 
-### 2. Servidor local, scripts del servidor y base de datos (Imagen 2 - Pasos 1 a 4)
-- **Paso 1 y Paso 2 (Servidor local y sitio web)**:
-  - Compatible con **XAMPP / WAMP / Laragon** colocando la carpeta `poscafe` dentro de `htdocs/poscafe`.
-  - Incluye también `servidor.js` para levantar el servidor local inmediatamente con Node.js (`node servidor.js` en `http://localhost:8000`).
-- **Paso 3 (Scripts del lado del servidor en `php/`)**:
-  - `php/conexion.php`: Inicia `session_start()` y conecta a MySQL (`poscafe`) mediante PDO.
-  - `php/sesion.php`: Inicia, consulta y cierra la sesión del usuario en `$_SESSION['usuario']`.
-  - `php/carrito.php`: Gestiona el carrito de compras en `$_SESSION['carrito']` (listar, añadir, modificar, eliminar y vaciar).
-  - `php/productos.php`: Consulta categorías y gestiona el alta, edición, baja y existencias de productos en MySQL.
-  - `php/usuarios.php`: Consulta y registra usuarios con contraseña cifrada (`password_hash`).
-  - `php/ventas.php`: Registra ventas y sus detalles en MySQL usando transacciones, descuenta existencias y vacía el carrito de la sesión.
-- **Paso 4 (Base de datos en `sql/poscafe.sql`)**:
-  - Script SQL completo que crea la base de datos `poscafe` y las tablas `categorias`, `usuarios`, `productos`, `ventas` y `detalle_ventas` con llaves primarias, llaves foráneas y datos iniciales.
+### 2. Autenticación y control de acceso (`login.html`, `php/sesion.php`)
+- Verificación real de correo y contraseña cifrada (`password_verify()`), validación de cuenta activa y regeneración de identificador de sesión (`session_regenerate_id`).
+- Control de acceso por sesión en rutas operativas y permisos diferenciados por rol (**Administrador** y **Cajero**).
+- Cuentas de demostración (contraseña `cafe1234`):
+  - **Administrador**: `admin@poscafe.mx`
+  - **Cajero**: `cajero@poscafe.mx`
 
-## Cómo ejecutarlo
+### 3. Sesiones (`php/conexion.php`, `php/sesion.php`, `php/carrito.php`)
+- Cookie de sesión `PHPSESSID` (`HttpOnly`, `SameSite=Lax`).
+- Conserva al usuario autenticado (`$_SESSION['usuario']`) y el carrito de compras (`$_SESSION['carrito']`) durante la navegación entre todas las pantallas.
 
-### Opción A: Con XAMPP / WAMP (Apache + PHP + MySQL)
-1. Copia la carpeta `poscafe` dentro de `C:\xampp\htdocs\poscafe`.
-2. Inicia **Apache** y **MySQL** en el panel de control de XAMPP.
-3. Abre `http://localhost/phpmyadmin` e importa el archivo `sql/poscafe.sql`.
-4. Abre `http://localhost/poscafe` en tu navegador.
-   - Usuarios de prueba: `cajero@poscafe.mx` o `admin@poscafe.mx` (contraseña: `cafe1234`).
+### 4. Scripts del servidor (`php/` y `servidor.js`)
+- `php/conexion.php`: Configuración de sesión y conexión PDO a MySQL (con soporte de variables de entorno locales y en la nube).
+- `php/sesion.php`: Inicio y cierre real de sesión y sincronización de carrito.
+- `php/carrito.php`: Gestión del carrito en `$_SESSION['carrito']`.
+- `php/productos.php`: CRUD de productos, categorías, existencias y activación/desactivación.
+- `php/usuarios.php`: CRUD de usuarios con cifrado de contraseñas y control de rol Administrador.
+- `php/ventas.php`: Consulta de ventas, registro transaccional y anulación con restauración de inventario.
+- `php/estado.php`: Diagnóstico en vivo del servidor, sesión y conteo de registros (`base-datos.html`).
 
-### Opción B: Con el servidor local incluido (Node.js)
+### 5. Base de datos (`sql/poscafe.sql`)
+- Script SQL completo para MySQL/MariaDB con la base `poscafe` y las tablas relacionadas `categorias`, `usuarios`, `productos`, `ventas` y `detalle_ventas`, incluyendo llaves primarias, llaves foráneas (`ON UPDATE CASCADE`, `ON DELETE RESTRICT/CASCADE/SET NULL`) y datos semilla.
+
+### 6. Ejecución local y publicación en línea
+#### Opción A: Servidor local con Node.js (sin dependencias externas)
 ```bash
-node servidor.js
+npm start
+# o: node servidor.js
 # Abre http://localhost:8000
 ```
+
+#### Opción B: Apache + PHP + MySQL (XAMPP / WAMP / Laragon)
+1. Copia la carpeta del proyecto dentro de `C:\xampp\htdocs\poscafe`.
+2. Inicia **Apache** y **MySQL** en XAMPP.
+3. Importa `sql/poscafe.sql` en `http://localhost/phpmyadmin`.
+4. Abre `http://localhost/poscafe`.
+
+#### Opción C: Publicación en línea (Render, Railway, Fly.io o Hosting PHP+MySQL)
+- **Servicio Node.js / Docker (ej. Render o Railway)**:
+  1. Sube este repositorio a GitHub.
+  2. Crea un nuevo **Web Service** apuntando al repositorio (`Build Command`: vacío, `Start Command`: `npm start` o usa el `Dockerfile` incluido). El servidor escucha automáticamente en `process.env.PORT`.
+- **Hosting PHP + MySQL (ej. InfinityFree, Hostinger, Railway PHP+MySQL)**:
+  1. Sube los archivos del proyecto a `public_html/`.
+  2. Crea la base de datos e importa `sql/poscafe.sql`.
+  3. Configura las variables de entorno `POSCAFE_DB_HOST`, `POSCAFE_DB_PORT`, `POSCAFE_DB_NAME`, `POSCAFE_DB_USER` y `POSCAFE_DB_PASS` (o `MYSQLHOST` / `MYSQLPORT` / `MYSQLDATABASE` / `MYSQLUSER` / `MYSQLPASSWORD`).
 
 ## Pruebas automáticas
 
 ```bash
-node --test tests/*.test.js
+npm test
+# o: node --test tests/*.test.js
 ```
