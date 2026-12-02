@@ -255,7 +255,7 @@ test("servidor local y endpoints de sesión y carrito (/php/sesion.php y /php/ca
   const rSesion = await invocarEndpoint("/php/sesion.php", "POST", { accion: "iniciar", correo: "cajero@poscafe.mx", contrasena: "cafe1234" }, "");
   const cookie = (rSesion.cabeceras["set-cookie"] || "").split(";")[0];
   assert.equal(rSesion.datos.ok, true);
-  assert.equal(rSesion.datos.sesion.nombre, "Cajero de ejemplo");
+  assert.equal(rSesion.datos.sesion.nombre, "Diego Lizarraga");
 
   // 2. Añadir producto al carrito en sesión
   const rAdd = await invocarEndpoint("/php/carrito.php", "POST", {
@@ -263,7 +263,7 @@ test("servidor local y endpoints de sesión y carrito (/php/sesion.php y /php/ca
   }, cookie);
   assert.equal(rAdd.datos.totalUnidades, 2);
   assert.equal(rAdd.datos.subtotal, 110);
-  assert.equal(rAdd.datos.usuario.nombre, "Cajero de ejemplo");
+  assert.equal(rAdd.datos.usuario.nombre, "Diego Lizarraga");
 
   // 3. Modificar producto en el carrito (cantidad e información)
   const rMod = await invocarEndpoint("/php/carrito.php", "POST", {

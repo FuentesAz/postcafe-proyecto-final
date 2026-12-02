@@ -66,12 +66,12 @@ function crearEstadoInicialBd() {
       { id: 12, nombre: "Croissant", descripcion: "Croissant de mantequilla", precio: 38, existencias: 18, categoriaId: 4, activo: true },
     ],
     usuarios: [
-      { id: 1, nombre: "Administrador de ejemplo", correo: "admin@poscafe.mx", contrasenaHash: claveDemo, rol: "Administrador", activo: true },
-      { id: 2, nombre: "Cajero de ejemplo", correo: "cajero@poscafe.mx", contrasenaHash: claveDemo, rol: "Cajero", activo: true },
+      { id: 1, nombre: "Angel Zared", correo: "admin@poscafe.mx", contrasenaHash: claveDemo, rol: "Administrador", activo: true },
+      { id: 2, nombre: "Diego Lizarraga", correo: "cajero@poscafe.mx", contrasenaHash: claveDemo, rol: "Cajero", activo: true },
     ],
     ventas: [
       {
-        id: 1, fecha: hace(2, 9, 15), usuarioId: 2, usuarioNombre: "Cajero de ejemplo",
+        id: 1, fecha: hace(2, 9, 15), usuarioId: 2, usuarioNombre: "Diego Lizarraga",
         metodoPago: "Efectivo", subtotal: 138, descuento: 0, total: 138, estado: "Completada",
         detalle: [
           { productoId: 3, nombre: "Capuchino", nota: "", cantidad: 2, precioUnitario: 55 },
@@ -79,7 +79,7 @@ function crearEstadoInicialBd() {
         ],
       },
       {
-        id: 2, fecha: hace(1, 13, 40), usuarioId: 2, usuarioNombre: "Cajero de ejemplo",
+        id: 2, fecha: hace(1, 13, 40), usuarioId: 2, usuarioNombre: "Diego Lizarraga",
         metodoPago: "Tarjeta", subtotal: 163, descuento: 16.3, total: 146.7, estado: "Completada",
         detalle: [
           { productoId: 4, nombre: "Latte", nota: "", cantidad: 1, precioUnitario: 58 },
@@ -88,7 +88,7 @@ function crearEstadoInicialBd() {
         ],
       },
       {
-        id: 3, fecha: hace(1, 17, 5), usuarioId: 1, usuarioNombre: "Administrador de ejemplo",
+        id: 3, fecha: hace(1, 17, 5), usuarioId: 1, usuarioNombre: "Angel Zared",
         metodoPago: "Transferencia", subtotal: 254, descuento: 0, total: 254, estado: "Completada",
         detalle: [
           { productoId: 10, nombre: "Sándwich de pavo", nota: "", cantidad: 2, precioUnitario: 85 },

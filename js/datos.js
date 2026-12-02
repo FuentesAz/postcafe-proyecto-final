@@ -33,8 +33,8 @@ const PRODUCTOS_BASE = [
 /* Tabla Usuarios. La contraseña NO se guarda en el FrontEnd:
    en la base de datos irá cifrada y solo la maneja el BackEnd. */
 const USUARIOS_BASE = [
-  { id: 1, nombre: "Administrador de ejemplo", correo: "admin@poscafe.mx", rol: "Administrador" },
-  { id: 2, nombre: "Cajero de ejemplo", correo: "cajero@poscafe.mx", rol: "Cajero" },
+  { id: 1, nombre: "Angel Zared", correo: "admin@poscafe.mx", rol: "Administrador" },
+  { id: 2, nombre: "Diego Lizarraga", correo: "cajero@poscafe.mx", rol: "Cajero" },
 ];
 
 const ROLES = ["Administrador", "Cajero"];

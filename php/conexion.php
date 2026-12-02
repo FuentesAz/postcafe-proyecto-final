@@ -155,8 +155,8 @@ function asegurarEsquemaCompatible(PDO $pdo): void {
         }
         if ((int)$pdo->query('SELECT COUNT(*) FROM usuarios')->fetchColumn() === 0) {
             $pdo->exec('INSERT INTO usuarios (id, nombre, correo, contrasena, rol, activo) VALUES
-              (1, \'Administrador de ejemplo\', \'admin@poscafe.mx\', \'$2y$10$IrHcpdnFMrxiflNyQgXPReIl0kpa3Hb/MspQqO71qeFblQsUXoi3a\', \'Administrador\', 1),
-              (2, \'Cajero de ejemplo\', \'cajero@poscafe.mx\', \'$2y$10$IrHcpdnFMrxiflNyQgXPReIl0kpa3Hb/MspQqO71qeFblQsUXoi3a\', \'Cajero\', 1)
+              (1, \'Angel Zared\', \'admin@poscafe.mx\', \'$2y$10$IrHcpdnFMrxiflNyQgXPReIl0kpa3Hb/MspQqO71qeFblQsUXoi3a\', \'Administrador\', 1),
+              (2, \'Diego Lizarraga\', \'cajero@poscafe.mx\', \'$2y$10$IrHcpdnFMrxiflNyQgXPReIl0kpa3Hb/MspQqO71qeFblQsUXoi3a\', \'Cajero\', 1)
               ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), contrasena = VALUES(contrasena), rol = VALUES(rol), activo = VALUES(activo)');
         }
         if ((int)$pdo->query('SELECT COUNT(*) FROM productos')->fetchColumn() === 0) {
@@ -236,8 +236,8 @@ function inicializarSesion(): void {
         // Hash bcrypt para "cafe1234"
         $hashDemo = '$2y$10$IrHcpdnFMrxiflNyQgXPReIl0kpa3Hb/MspQqO71qeFblQsUXoi3a';
         $_SESSION['usuarios_respaldo'] = [
-            ['id' => 1, 'nombre' => 'Administrador de ejemplo', 'correo' => 'admin@poscafe.mx',  'contrasena' => $hashDemo, 'rol' => 'Administrador', 'activo' => true],
-            ['id' => 2, 'nombre' => 'Cajero de ejemplo',        'correo' => 'cajero@poscafe.mx', 'contrasena' => $hashDemo, 'rol' => 'Cajero',        'activo' => true],
+            ['id' => 1, 'nombre' => 'Angel Zared',     'correo' => 'admin@poscafe.mx',  'contrasena' => $hashDemo, 'rol' => 'Administrador', 'activo' => true],
+            ['id' => 2, 'nombre' => 'Diego Lizarraga', 'correo' => 'cajero@poscafe.mx', 'contrasena' => $hashDemo, 'rol' => 'Cajero',        'activo' => true],
         ];
     }
 }

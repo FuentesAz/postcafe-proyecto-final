@@ -75,8 +75,8 @@ ON DUPLICATE KEY UPDATE nombre = VALUES(nombre);
 
 -- Contraseña de ejemplo para ambos usuarios: cafe1234
 INSERT INTO usuarios (id, nombre, correo, contrasena, rol, activo) VALUES
-  (1, 'Administrador de ejemplo', 'admin@poscafe.mx', '$2y$10$IrHcpdnFMrxiflNyQgXPReIl0kpa3Hb/MspQqO71qeFblQsUXoi3a', 'Administrador', 1),
-  (2, 'Cajero de ejemplo', 'cajero@poscafe.mx', '$2y$10$IrHcpdnFMrxiflNyQgXPReIl0kpa3Hb/MspQqO71qeFblQsUXoi3a', 'Cajero', 1)
+  (1, 'Angel Zared', 'admin@poscafe.mx', '$2y$10$IrHcpdnFMrxiflNyQgXPReIl0kpa3Hb/MspQqO71qeFblQsUXoi3a', 'Administrador', 1),
+  (2, 'Diego Lizarraga', 'cajero@poscafe.mx', '$2y$10$IrHcpdnFMrxiflNyQgXPReIl0kpa3Hb/MspQqO71qeFblQsUXoi3a', 'Cajero', 1)
 ON DUPLICATE KEY UPDATE
   nombre = VALUES(nombre),
   contrasena = VALUES(contrasena),
